@@ -1,6 +1,18 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+<link rel="manifest" href="./manifest.json">
+
+<meta name="theme-color" content="#111111">
+
+<meta name="mobile-web-app-capable" content="yes">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<meta name="apple-mobile-web-app-title" content="MEIRAM">
+
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Красоты Казахстана — Путешествия и маршруты</title>
@@ -36,6 +48,16 @@
   *, *::before, *::after { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js")
+        .then(() => console.log("MEIRAM PWA activated"))
+        .catch((error) => console.error("PWA error:", error));
+    });
+  }
+</script>
+
     margin: 0;
     background: var(--bg);
     color: var(--ink);
