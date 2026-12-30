@@ -1021,5 +1021,18 @@
   document.getElementById("modalClose").addEventListener("click", () => modal.classList.remove("open"));
   modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
 </script>
-</body>
+</body><!-- Подключение Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+    const SUPABASE_URL =/rest/v1/byuwrbqwsutjmfxsltwz.supabase.co/rest/v1/
+    const SUPABASE_KEY = sb_publishable_nX-kzxLAWGuCvJrV2YbXXQ_8hL7v-Uu
+
+    const supabase = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY
+    );
+
+    console.log('Supabase успешно подключён!');
+</script>
 </html>
