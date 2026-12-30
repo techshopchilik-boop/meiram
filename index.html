@@ -557,6 +557,17 @@
   .modal-box h4 { margin: 0 0 10px; font-family: var(--serif); font-size: 1.55rem; }
   .modal-box p { margin: 0 0 18px; color: var(--muted); font-size: 0.93rem; }
 
+  .auth-field { display: block; margin: 0 0 14px; }
+  .auth-field span { display: block; margin-bottom: 6px; color: var(--muted); font-size: .82rem; font-weight: 700; }
+  .auth-field input { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; }
+  .auth-field input:focus { outline: 2px solid rgba(15,59,52,.2); border-color: var(--forest); }
+  .auth-actions { display: flex; flex-direction: column; gap: 10px; }
+  .auth-switch { border: 0; background: transparent; color: var(--forest); font: inherit; font-weight: 700; cursor: pointer; padding: 8px; }
+  .auth-status { min-height: 20px; margin: 12px 0 0 !important; font-size: .86rem !important; }
+  .auth-status.error { color: #b42318; }
+  .auth-status.success { color: #18794e; }
+  .auth-user { display: none; margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; background: var(--tint); color: var(--forest); font-size: .88rem; overflow-wrap: anywhere; }
+
   .lightbox {
     position: fixed;
     inset: 0;
@@ -856,6 +867,26 @@
     <img id="lightboxImg" src="" alt="" referrerpolicy="no-referrer" />
   </div>
 
+  <!-- МОДАЛЬНОЕ ОКНО ВХОДА И РЕГИСТРАЦИИ -->
+  <div class="modal-bg" id="authModal" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <h4 id="authTitle">Вход в MEIRAM</h4>
+      <p id="authDescription">Войдите или создайте аккаунт с помощью электронной почты.</p>
+      <div class="auth-user" id="authUser"></div>
+      <form id="authForm">
+        <label class="auth-field"><span>Электронная почта</span><input id="authEmail" type="email" autocomplete="email" required placeholder="name@example.com"></label>
+        <label class="auth-field"><span>Пароль</span><input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="Минимум 6 символов"></label>
+        <div class="auth-actions">
+          <button class="btn-gold" id="authSubmit" type="submit">Войти</button>
+          <button class="auth-switch" id="authSwitch" type="button">Нет аккаунта? Зарегистрироваться</button>
+          <button class="auth-switch" id="authSignOut" type="button" style="display:none;">Выйти из аккаунта</button>
+          <button class="auth-switch" id="authClose" type="button">Закрыть</button>
+        </div>
+      </form>
+      <p class="auth-status" id="authStatus" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
   <!-- МОДАЛКА PWA -->
   <div class="modal-bg" id="installModal">
     <div class="modal-box">
@@ -948,7 +979,7 @@
 
   // 6. PWA Service Worker и установка
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    navigator.serviceWorker.register("./service-worker.js").catch(() => {});
   }
 
   let deferredPrompt = null;
@@ -1012,18 +1043,136 @@
 <script>
   const SUPABASE_URL = "https://byuwrbqwsutjmfxsltwz.supabase.co";
 
-  const SUPABASE_KEY = "ВСТАВЬ_СВОЙ_PUBLISHABLE_КЛЮЧ";
+  const SUPABASE_KEY = "sb_publishable_aUnHH4rgbXYO8xUrnHH_Bw_3He6RBdS";
 
-  // Не запускаем Supabase с незаполненной заглушкой ключа.
-  if (SUPABASE_KEY && !SUPABASE_KEY.includes("ВСТАВЬ_СВОЙ")) {
-    const supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_KEY
-    );
-    console.log("Supabase: клиент успешно создан!");
-  } else {
-    console.warn("Supabase не подключён: укажи свой publishable key.");
+  const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  console.log("Supabase: клиент успешно создан!");
+
+  // Вход и регистрация через Supabase Auth (email + пароль).
+  const authModal = document.getElementById("authModal");
+  const authForm = document.getElementById("authForm");
+  const authTitle = document.getElementById("authTitle");
+  const authDescription = document.getElementById("authDescription");
+  const authEmail = document.getElementById("authEmail");
+  const authPassword = document.getElementById("authPassword");
+  const authSubmit = document.getElementById("authSubmit");
+  const authSwitch = document.getElementById("authSwitch");
+  const authSignOut = document.getElementById("authSignOut");
+  const authUser = document.getElementById("authUser");
+  const authStatus = document.getElementById("authStatus");
+  let authMode = "login";
+
+  function setAuthStatus(message, type = "") {
+    authStatus.textContent = message;
+    authStatus.className = "auth-status" + (type ? " " + type : "");
   }
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    const registering = mode === "signup";
+    authTitle.textContent = registering ? "Регистрация в MEIRAM" : "Вход в MEIRAM";
+    authDescription.textContent = registering
+      ? "Создайте аккаунт с помощью электронной почты и пароля."
+      : "Введите электронную почту и пароль для входа.";
+    authSubmit.textContent = registering ? "Зарегистрироваться" : "Войти";
+    authSwitch.textContent = registering ? "Уже есть аккаунт? Войти" : "Нет аккаунта? Зарегистрироваться";
+    authPassword.autocomplete = registering ? "new-password" : "current-password";
+    setAuthStatus("");
+  }
+
+  function openAuthModal() {
+    authModal.classList.add("open");
+    authModal.setAttribute("aria-hidden", "false");
+    setAuthStatus("");
+    authEmail.focus();
+  }
+
+  function closeAuthModal() {
+    authModal.classList.remove("open");
+    authModal.setAttribute("aria-hidden", "true");
+  }
+
+  function showAuthSession(session) {
+    if (session && session.user) {
+      authUser.style.display = "block";
+      authUser.textContent = "Вы вошли как: " + (session.user.email || "пользователь");
+      authSignOut.style.display = "block";
+      authSubmit.style.display = "none";
+      authSwitch.style.display = "none";
+      authEmail.style.display = "none";
+      authPassword.closest(".auth-field").style.display = "none";
+      authDescription.textContent = "Вы успешно авторизованы в MEIRAM.";
+      authTitle.textContent = "Ваш аккаунт";
+    } else {
+      authUser.style.display = "none";
+      authSignOut.style.display = "none";
+      authSubmit.style.display = "block";
+      authSwitch.style.display = "block";
+      authEmail.style.display = "block";
+      authPassword.closest(".auth-field").style.display = "block";
+      setAuthMode(authMode);
+    }
+  }
+
+  document.getElementById("authOpen").addEventListener("click", async () => {
+    openAuthModal();
+    const { data, error } = await supabaseClient.auth.getSession();
+    if (error) setAuthStatus("Не удалось проверить сессию: " + error.message, "error");
+    else showAuthSession(data.session);
+  });
+  document.getElementById("authClose").addEventListener("click", closeAuthModal);
+  authModal.addEventListener("click", (event) => {
+    if (event.target === authModal) closeAuthModal();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeAuthModal();
+  });
+  authSwitch.addEventListener("click", () => setAuthMode(authMode === "login" ? "signup" : "login"));
+
+  authForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const email = authEmail.value.trim();
+    const password = authPassword.value;
+    authSubmit.disabled = true;
+    authSubmit.textContent = "Подождите…";
+    setAuthStatus("");
+    try {
+      if (authMode === "signup") {
+        const { data, error } = await supabaseClient.auth.signUp({ email, password });
+        if (error) throw error;
+        if (data.session) {
+          showAuthSession(data.session);
+          setAuthStatus("Регистрация завершена. Вы вошли в аккаунт.", "success");
+        } else {
+          setAuthStatus("Аккаунт создан. Проверьте почту и подтвердите адрес, затем войдите.", "success");
+          setAuthMode("login");
+        }
+      } else {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        showAuthSession(data.session);
+        setAuthStatus("Вы успешно вошли в аккаунт.", "success");
+      }
+    } catch (error) {
+      setAuthStatus(error.message || "Не удалось выполнить запрос. Попробуйте ещё раз.", "error");
+    } finally {
+      authSubmit.disabled = false;
+      authSubmit.textContent = authMode === "signup" ? "Зарегистрироваться" : "Войти";
+    }
+  });
+
+  authSignOut.addEventListener("click", async () => {
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) setAuthStatus("Не удалось выйти: " + error.message, "error");
+    else {
+      authMode = "login";
+      showAuthSession(null);
+      setAuthStatus("Вы вышли из аккаунта.", "success");
+    }
+  });
+
+  supabaseClient.auth.getSession().then(({ data }) => showAuthSession(data.session));
+  supabaseClient.auth.onAuthStateChange((_event, session) => showAuthSession(session));
 </script>
 
 </body>
