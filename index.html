@@ -47,7 +47,8 @@
 
   *, *::before, *::after { box-sizing: border-box; }
 
-
+<script>
+  if ("serviceWorker" in navigator) {</script>
   /* Полоска прогресса прокрутки */
   .scroll-bar {
     position: fixed;
@@ -1005,12 +1006,32 @@
   document.getElementById("modalClose").addEventListener("click", () => modal.classList.remove("open"));
   modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
 </script>
-</body><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Библиотека Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Подключение проекта Supabase -->
+<script>
+  const SUPABASE_URL = "https://byuwrbqwsutjmfxsltwz.supabase.co";
+
+  const SUPABASE_KEY = "ВСТАВЬ_СВОЙ_PUBLISHABLE_КЛЮЧ";
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  console.log("Supabase: клиент успешно создан!");
+</script>
+
+</body>
+</html>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
     const SUPABASE_URL ="https://byuwrbqwsutjmfxsltwz.supabase.co";
-    const SUPABASE_KEY = sb_publishable_nX-kzxLAWGuCvJrV2YbXXQ_8hL7v-Uu
+    const SUPABASE_KEY = sb_publishable_aUnHH4rgbXYO8xUrnHH_Bw_3He6RBdS
 
     const supabase = window.supabase.createClient(
         SUPABASE_URL,"https://byuwrbqwsutjmfxsltwz.supabase.co";
