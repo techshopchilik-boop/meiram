@@ -47,8 +47,6 @@
 
   *, *::before, *::after { box-sizing: border-box; }
 
-<script>
-  if ("serviceWorker" in navigator) {</script>
   /* Полоска прогресса прокрутки */
   .scroll-bar {
     position: fixed;
@@ -1016,28 +1014,17 @@
 
   const SUPABASE_KEY = "ВСТАВЬ_СВОЙ_PUBLISHABLE_КЛЮЧ";
 
-  const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
-
-  console.log("Supabase: клиент успешно создан!");
+  // Не запускаем Supabase с незаполненной заглушкой ключа.
+  if (SUPABASE_KEY && !SUPABASE_KEY.includes("ВСТАВЬ_СВОЙ")) {
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+    console.log("Supabase: клиент успешно создан!");
+  } else {
+    console.warn("Supabase не подключён: укажи свой publishable key.");
+  }
 </script>
 
 </body>
-</html>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<script>
-    const SUPABASE_URL ="https://byuwrbqwsutjmfxsltwz.supabase.co";
-    const SUPABASE_KEY = sb_publishable_aUnHH4rgbXYO8xUrnHH_Bw_3He6RBdS
-
-    const supabase = window.supabase.createClient(
-        SUPABASE_URL,"https://byuwrbqwsutjmfxsltwz.supabase.co";
-        SUPABASE_KEYsb_publishable_nX-kzxLAWGuCvJrV2YbXXQ_8hL7v-Uu
-    );
-
-    console.log('Supabase успешно подключён!');
-</script>
 </html>
