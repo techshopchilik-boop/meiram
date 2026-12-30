@@ -46,16 +46,7 @@
   }
 
   *, *::before, *::after { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-   margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--sans);
-    line-height: 1.65;
-    -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
-  }
+
 
   /* Полоска прогресса прокрутки */
   .scroll-bar {
@@ -1014,16 +1005,16 @@
   document.getElementById("modalClose").addEventListener("click", () => modal.classList.remove("open"));
   modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
 </script>
-</body><!-- Подключение Supabase -->
+</body><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-    const SUPABASE_URL =/rest/v1/byuwrbqwsutjmfxsltwz.supabase.co/rest/v1/
+    const SUPABASE_URL ="https://byuwrbqwsutjmfxsltwz.supabase.co";
     const SUPABASE_KEY = sb_publishable_nX-kzxLAWGuCvJrV2YbXXQ_8hL7v-Uu
 
     const supabase = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY
+        SUPABASE_URL,"https://byuwrbqwsutjmfxsltwz.supabase.co";
+        SUPABASE_KEYsb_publishable_nX-kzxLAWGuCvJrV2YbXXQ_8hL7v-Uu
     );
 
     console.log('Supabase успешно подключён!');
