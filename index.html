@@ -48,17 +48,7 @@
   *, *::before, *::after { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./service-worker.js")
-        .then(() => console.log("MEIRAM PWA activated"))
-        .catch((error) => console.error("PWA error:", error));
-    });
-  }
-</script>
-
-    margin: 0;
+   margin: 0;
     background: var(--bg);
     color: var(--ink);
     font-family: var(--sans);
@@ -644,6 +634,9 @@
         Вторая страница ↗
       </a>
       <a href="#contacts" class="nav-cta hide-sm">Контакты</a>
+      <button id="authOpen" class="install-btn" type="button">
+  Войти / Регистрация
+</button>
       <button id="btnInstallNav" class="install-btn" type="button">📲 Установить</button>
     </div>
   </nav>
